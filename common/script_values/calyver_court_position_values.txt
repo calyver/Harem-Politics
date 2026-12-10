@@ -1171,30 +1171,94 @@ consort_generalist_skills_aptitude_value = {
 	add = consort_secondary_stewardship_skill_aptitude_value
 }
 
-# Virtuous & Sinful Traits: Standard (max 15) vs. Virtuous Consort (max 30)
+# Virtuous & Sinful Traits (evaluated against employer's rite regardless of employee's faith/rite):
+# Standard (+5 per virtue, max 15; -5 per sin, up to 5) vs. Virtuous Consort (2x: +10 per virtue, max 30; -10 per sin)
+consort_employer_rite_virtues_raw_aptitude_value = {
+	value = 5
+	if = {
+		limit = {
+			num_virtuous_traits = {
+				target = root.employer.rite
+				value >= 2
+			}
+		}
+		add = 5
+		if = {
+			limit = {
+				num_virtuous_traits = {
+					target = root.employer.rite
+					value >= 3
+				}
+			}
+			add = 5
+		}
+	}
+}
+
+consort_employer_rite_sins_raw_aptitude_value = {
+	value = -5
+	if = {
+		limit = {
+			num_sinful_traits = {
+				target = root.employer.rite
+				value >= 2
+			}
+		}
+		add = -5
+		if = {
+			limit = {
+				num_sinful_traits = {
+					target = root.employer.rite
+					value >= 3
+				}
+			}
+			add = -5
+			if = {
+				limit = {
+					num_sinful_traits = {
+						target = root.employer.rite
+						value >= 4
+					}
+				}
+				add = -5
+				if = {
+					limit = {
+						num_sinful_traits = {
+							target = root.employer.rite
+							value >= 5
+						}
+					}
+					add = -5
+				}
+			}
+		}
+	}
+}
+
 consort_standard_virtues_and_sins_aptitude_value = {
 	if = { #Virtuous
 		limit = {
-			exists = employer
-			rite = root.employer.rite
-			num_virtuous_traits >= 1
+			employer ?= { exists = rite }
+			num_virtuous_traits = {
+				target = root.employer.rite
+				value >= 1
+			}
 		}
 		add = {
-			add = root.num_virtuous_traits
-			multiply = 5
-			max = 15
+			value = consort_employer_rite_virtues_raw_aptitude_value
 			desc = court_position_virtuous_consort
 		}
 	}
 	if = { #Sinful
 		limit = {
-			exists = employer
-			rite = root.employer.rite
-			num_sinful_traits >= 1
+			employer ?= { exists = rite }
+			num_sinful_traits = {
+				target = root.employer.rite
+				value >= 1
+			}
 		}
 		add = {
-			add = root.num_sinful_traits
-			multiply = -5
+			value = consort_employer_rite_sins_raw_aptitude_value
 			desc = court_position_sinful_consort
 		}
 	}
@@ -1203,26 +1267,29 @@ consort_standard_virtues_and_sins_aptitude_value = {
 virtuous_consort_virtues_and_sins_aptitude_value = {
 	if = { #Virtuous
 		limit = {
-			exists = employer
-			rite = root.employer.rite
-			num_virtuous_traits >= 1
+			employer ?= { exists = rite }
+			num_virtuous_traits = {
+				target = root.employer.rite
+				value >= 1
+			}
 		}
 		add = {
-			add = root.num_virtuous_traits
-			multiply = 10
-			max = 30
+			value = consort_employer_rite_virtues_raw_aptitude_value
+			multiply = 2
 			desc = court_position_virtuous_consort
 		}
 	}
 	if = { #Sinful
 		limit = {
-			exists = employer
-			rite = root.employer.rite
-			num_sinful_traits >= 1
+			employer ?= { exists = rite }
+			num_sinful_traits = {
+				target = root.employer.rite
+				value >= 1
+			}
 		}
 		add = {
-			add = root.num_sinful_traits
-			multiply = -10
+			value = consort_employer_rite_sins_raw_aptitude_value
+			multiply = 2
 			desc = court_position_sinful_consort
 		}
 	}
