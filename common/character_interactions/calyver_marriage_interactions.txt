@@ -1297,17 +1297,24 @@ dismiss_concubine_interaction = {
 			limit = { has_game_rule = calyver_restrictive_dismissal_on }
 			scope:recipient = { calyver_out_of_favor_to_part_trigger = { LIEGE = scope:puppet_or_actor } }
 		}
-		# Harem Politics: a rite that elevates concubine mothers keeps them
-		custom_tooltip = {
-			text = hp_elevated_concubine_cannot_be_set_aside
-			NAND = {
-				scope:recipient = { has_trait = hp_concubine_elevated }
-				scope:puppet_or_actor.rite ?= {
-					OR = {
-						rite_has_doctrine = doctrine_concubine_mothers_elevated
-						rite_has_doctrine = doctrine_concubine_mothers_elevated_gender
-					}
+	}
+
+	# Harem Politics: a rite that elevates concubine mothers charges piety to set one aside
+	cost = {
+		piety = {
+			value = 0
+			if = {
+				limit = {
+					exists = scope:puppet_or_actor
+					exists = scope:recipient
+					scope:recipient = { has_trait = hp_concubine_elevated }
+					scope:puppet_or_actor.rite ?= { rite_has_parameter = hp_set_aside_elevated_piety_cost }
 				}
+				add = calyver_set_aside_elevated_piety_cost
+			}
+			if = {
+				limit = { scope:is_puppet_action ?= yes }
+				multiply = 0
 			}
 		}
 	}

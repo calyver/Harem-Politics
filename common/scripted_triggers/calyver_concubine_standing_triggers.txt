@@ -148,8 +148,8 @@ calyver_rite_needs_concubine_standing_setup_trigger = {
 }
 
 # Root = a potential spouse or concubine. $CHARACTER$ = who would marry or keep them.
-# The 400 piety case under Elevated Mothers: a spouse or former spouse of $CHARACTER$'s parent (a stepmother),
-# or a current or former Elevated concubine whom $CHARACTER$ did not keep.
+# A spouse or former spouse of $CHARACTER$'s parent (a stepmother), or a current or former Elevated concubine
+# whom $CHARACTER$ did not keep.
 calyver_is_honored_mother_for_trigger = {
 	NOT = { is_parent_of = $CHARACTER$ }
 	OR = {
@@ -175,7 +175,7 @@ calyver_is_honored_mother_for_trigger = {
 }
 
 # Root = a potential spouse or concubine. $CHARACTER$ = who would marry or keep them.
-# The 100 piety case under Elevated Mothers: a current or former concubine of $CHARACTER$'s parent, not covered by the 400 case.
+# A current or former concubine of $CHARACTER$'s parent, not covered by calyver_is_honored_mother_for_trigger.
 calyver_is_parents_concubine_for_trigger = {
 	NOT = { is_parent_of = $CHARACTER$ }
 	NOT = { calyver_is_honored_mother_for_trigger = { CHARACTER = $CHARACTER$ } }
@@ -189,34 +189,46 @@ calyver_is_parents_concubine_for_trigger = {
 }
 
 # Root = a potential spouse or concubine. $CHARACTER$ = who would marry or keep them.
-# Under Elevated Mothers (the taker's rite), they must be able to pay the piety it charges. The piety is taken on
-# marriage or concubinage (calyver_kin_partner_piety_charge_effect), so every route pays it.
-calyver_kin_partner_piety_trigger = {
-	trigger_if = {
-		limit = {
-			$CHARACTER$.rite ?= { rite_has_parameter = honored_mothers_piety_cost }
-			calyver_is_honored_mother_for_trigger = { CHARACTER = $CHARACTER$ }
-		}
-		custom_tooltip = {
-			text = hp_honored_mother_piety_major
-			$CHARACTER$ = { piety >= calyver_honored_mother_piety_major }
-		}
+# A parent's partner or another keeper's Elevated concubine (either case above).
+calyver_is_kin_partner_for_trigger = {
+	OR = {
+		calyver_is_honored_mother_for_trigger = { CHARACTER = $CHARACTER$ }
+		calyver_is_parents_concubine_for_trigger = { CHARACTER = $CHARACTER$ }
 	}
+}
+
+# Root = a potential spouse or concubine. $CHARACTER$ = who would marry or keep them.
+# $CHARACTER$'s Consanguinity doctrine decides whether they may take a parent's partner or another keeper's Elevated concubine
+# (zzz_calyver_consanguinity_doctrines.txt). Under Cousin Marriage the Cynical or Lustful may, and lose piety experience
+# for it on marriage or concubinage (calyver_kin_partner_devotion_charge_effect), so every route pays it.
+calyver_kin_partner_allowed_trigger = {
 	trigger_if = {
-		limit = {
-			$CHARACTER$.rite ?= { rite_has_parameter = honored_mothers_piety_cost }
-			calyver_is_parents_concubine_for_trigger = { CHARACTER = $CHARACTER$ }
+		limit = { calyver_is_kin_partner_for_trigger = { CHARACTER = $CHARACTER$ } }
+		trigger_if = {
+			limit = { $CHARACTER$.rite ?= { rite_has_parameter = hp_kin_partner_forbidden } }
+			custom_tooltip = {
+				text = hp_kin_partner_forbidden_tt
+				always = no
+			}
 		}
-		custom_tooltip = {
-			text = hp_honored_mother_piety_minor
-			$CHARACTER$ = { piety >= calyver_honored_mother_piety_minor }
+		trigger_else_if = {
+			limit = { $CHARACTER$.rite ?= { rite_has_parameter = hp_kin_partner_cynical_lustful } }
+			custom_tooltip = {
+				text = hp_kin_partner_cynical_lustful_tt
+				$CHARACTER$ = {
+					OR = {
+						has_trait = cynical
+						has_trait = lustful
+					}
+				}
+			}
 		}
 	}
 }
 
 # Root = a potential concubine. $TAKER$ = who would keep her. The concubine-standing rules for taking someone as a concubine.
 calyver_concubine_standing_allows_taking_trigger = {
-	calyver_kin_partner_piety_trigger = { CHARACTER = $TAKER$ }
+	calyver_kin_partner_allowed_trigger = { CHARACTER = $TAKER$ }
 }
 
 # Root = the potential concubine, for event options. The rules of make_concubine_interaction that an event does not already check.

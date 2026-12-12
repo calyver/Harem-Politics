@@ -266,7 +266,7 @@ calyver_on_concubinage_standing_effect = {
 		}
 	}
 	scope:concubine = { save_scope_as = hp_kin_partner }
-	calyver_kin_partner_piety_charge_effect = { CONCUBINAGE = yes }
+	calyver_kin_partner_devotion_charge_effect = { CONCUBINAGE = yes }
 	scope:concubine = {
 		if = {
 			limit = { has_trait = hp_concubine_elevated }
@@ -292,12 +292,12 @@ calyver_on_concubinage_standing_effect = {
 # A concubine who marries leaves concubinage and becomes a former concubine. Children the couple already had become legitimized:
 # canon law legitimized children by the parents' later marriage, and in China a concubine raised to wife made her sons di sons.
 calyver_on_marriage_standing_effect = {
-	# Elevated Mothers: whichever partner married a parent's partner or a former Elevated concubine pays
+	# Consanguinity: whichever partner married a parent's partner or a former Elevated concubine pays
 	save_scope_as = hp_kin_partner_major
 	scope:spouse = { save_scope_as = hp_kin_partner }
-	calyver_kin_partner_piety_charge_effect = { CONCUBINAGE = no }
+	calyver_kin_partner_devotion_charge_effect = { CONCUBINAGE = no }
 	scope:hp_kin_partner_major = { save_scope_as = hp_kin_partner }
-	scope:spouse = { calyver_kin_partner_piety_charge_effect = { CONCUBINAGE = no } }
+	scope:spouse = { calyver_kin_partner_devotion_charge_effect = { CONCUBINAGE = no } }
 	if = {
 		limit = { is_concubine = no }
 		calyver_end_concubinage_traits_effect = yes
@@ -474,13 +474,20 @@ calyver_event_make_concubine_effect = {
 	}
 }
 
-# Root = who has just married or taken scope:hp_kin_partner as a concubine. Takes the Elevated Mothers piety.
+# Root = who has just married or taken scope:hp_kin_partner as a concubine. Under a Consanguinity doctrine that bars a
+# parent's partner or another keeper's Elevated concubine, taking one costs piety experience (the Cynical or Lustful
+# under Cousin Marriage; anyone who got there by a route that skips the check).
 # $CONCUBINAGE$ = yes when root has just taken them as a concubine: root is then already their keeper,
 # so an Elevated concubine counts unless root kept her before.
-calyver_kin_partner_piety_charge_effect = {
+calyver_kin_partner_devotion_charge_effect = {
 	if = {
 		limit = {
-			rite ?= { rite_has_parameter = honored_mothers_piety_cost }
+			rite ?= {
+				OR = {
+					rite_has_parameter = hp_kin_partner_forbidden
+					rite_has_parameter = hp_kin_partner_cynical_lustful
+				}
+			}
 		}
 		save_temporary_scope_as = hp_kin_partner_taker
 		if = {
@@ -488,7 +495,7 @@ calyver_kin_partner_piety_charge_effect = {
 				scope:hp_kin_partner = {
 					NOT = { is_parent_of = scope:hp_kin_partner_taker }
 					OR = {
-						calyver_is_honored_mother_for_trigger = { CHARACTER = scope:hp_kin_partner_taker }
+						calyver_is_kin_partner_for_trigger = { CHARACTER = scope:hp_kin_partner_taker }
 						AND = {
 							always = $CONCUBINAGE$
 							OR = {
@@ -505,37 +512,24 @@ calyver_kin_partner_piety_charge_effect = {
 					}
 				}
 			}
-			calyver_kin_partner_pay_piety_effect = { COST = calyver_honored_mother_piety_major }
-		}
-		else_if = {
-			limit = {
-				scope:hp_kin_partner = {
-					calyver_is_parents_concubine_for_trigger = { CHARACTER = scope:hp_kin_partner_taker }
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = event_generic_bad
+					title = hp_kin_partner_devotion_message
+					right_icon = scope:hp_kin_partner
+					add_piety_experience = {
+						value = calyver_kin_partner_devotion_cost
+						multiply = -1
+					}
 				}
 			}
-			calyver_kin_partner_pay_piety_effect = { COST = calyver_honored_mother_piety_minor }
-		}
-	}
-}
-
-# Root = who pays. A player sees the loss in a message.
-calyver_kin_partner_pay_piety_effect = {
-	if = {
-		limit = { is_ai = no }
-		send_interface_message = {
-			type = event_generic_bad
-			title = hp_honored_mother_piety_message
-			right_icon = scope:hp_kin_partner
-			add_piety = {
-				value = $COST$
-				multiply = -1
+			else = {
+				add_piety_experience = {
+					value = calyver_kin_partner_devotion_cost
+					multiply = -1
+				}
 			}
-		}
-	}
-	else = {
-		add_piety = {
-			value = $COST$
-			multiply = -1
 		}
 	}
 }
