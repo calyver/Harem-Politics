@@ -1,0 +1,75 @@
+﻿## Harem Politics: Dharmashastra ##
+
+# Piety experience a marriage costs for each living child of the favored gender
+calyver_dharmashastra_devotion_per_child = 100
+
+# Root = who marries. Their living children of the gender their rite favors (any child, if it favors neither),
+# times calyver_dharmashastra_devotion_per_child.
+calyver_dharmashastra_marriage_devotion_cost = {
+	value = 0
+	every_child = {
+		limit = {
+			is_alive = yes
+			OR = {
+				root.rite ?= { rite_has_parameter = gender_equal_law }
+				AND = {
+					is_male = yes
+					root.rite ?= { rite_has_parameter = male_dominated_law }
+				}
+				AND = {
+					is_female = yes
+					root.rite ?= { rite_has_parameter = female_dominated_law }
+				}
+			}
+		}
+		add = calyver_dharmashastra_devotion_per_child
+	}
+}
+
+# Root = a ruler with a spouse under Dharmashastra. How many spouses they fall short of vanilla's expectation
+# (DESIRED_SPOUSES_PER_TIER = { 0 1 1 2 3 4 4 }); PIETY_LOSS_PER_MISSING_SPOUSE takes 0.5 piety a month for each,
+# which hp_dharmashastra_spouses_enough_N gives back.
+calyver_dharmashastra_spouse_shortfall_value = {
+	value = 0
+	if = {
+		limit = {
+			is_ruler = yes
+			calyver_dharmashastra_spouses_enough_trigger = yes
+			faith = { has_doctrine_parameter = spouse_piety_loss }
+		}
+		if = {
+			limit = { highest_held_title_tier >= tier_empire }
+			value = 4
+		}
+		else_if = {
+			limit = { highest_held_title_tier >= tier_kingdom }
+			value = 3
+		}
+		else_if = {
+			limit = { highest_held_title_tier >= tier_duchy }
+			value = 2
+		}
+		else_if = {
+			limit = { highest_held_title_tier >= tier_barony }
+			value = 1
+		}
+		every_spouse = { subtract = 1 }
+		min = 0
+		max = 4
+	}
+}
+
+# Root = a ruler under Dharmashastra. Their spouses beyond the first: each costs -10 opinion from every spouse.
+calyver_dharmashastra_co_wives_value = {
+	value = 0
+	if = {
+		limit = {
+			is_ruler = yes
+			rite ?= { rite_has_parameter = hp_dharmashastra_co_wives }
+		}
+		every_spouse = { add = 1 }
+		subtract = 1
+		min = 0
+		max = 10
+	}
+}
