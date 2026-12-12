@@ -1,0 +1,171 @@
+﻿## Harem Politics: household spending, upkeep and the favor pool (player harems) ##
+
+# Root = a ruler. Household spending: 0 None, 1 Low, 2 Medium, 3 High (set in the Harem window). Medium until chosen.
+calyver_harem_spending_level = {
+	value = 2
+	if = {
+		limit = { has_variable = hp_harem_spending }
+		value = var:hp_harem_spending
+	}
+}
+
+# Gold a month for each member of the household at Low spending; Medium doubles it, High quadruples it
+calyver_harem_upkeep_spouse = 0.3
+calyver_harem_upkeep_concubine = 0.15
+calyver_harem_upkeep_child = 0.1
+calyver_harem_upkeep_relative = 0.1
+
+# Root = a ruler. The household at Low spending: spouses, concubines, children at court and the other harem members.
+calyver_harem_upkeep_base = {
+	value = 0
+	every_spouse = {
+		limit = { is_courtier_of = root }
+		add = calyver_harem_upkeep_spouse
+	}
+	every_concubine = {
+		limit = { is_courtier_of = root }
+		add = calyver_harem_upkeep_concubine
+	}
+	every_child = {
+		limit = {
+			is_alive = yes
+			is_courtier_of = root
+		}
+		add = calyver_harem_upkeep_child
+	}
+	every_courtier = {
+		limit = {
+			is_active_harem_member_trigger = { LIEGE = root }
+			NOT = { is_consort_of = root }
+			NOT = { is_child_of = root }
+		}
+		add = calyver_harem_upkeep_relative
+	}
+}
+calyver_harem_upkeep_low = {
+	value = calyver_harem_upkeep_base
+}
+calyver_harem_upkeep_medium = {
+	value = calyver_harem_upkeep_base
+	multiply = 2
+}
+calyver_harem_upkeep_high = {
+	value = calyver_harem_upkeep_base
+	multiply = 4
+}
+# Root = a ruler. What their household costs a month at the spending they chose.
+calyver_harem_upkeep_value = {
+	value = 0
+	if = {
+		limit = { calyver_harem_spending_level = 1 }
+		value = calyver_harem_upkeep_low
+	}
+	else_if = {
+		limit = { calyver_harem_spending_level = 2 }
+		value = calyver_harem_upkeep_medium
+	}
+	else_if = {
+		limit = { calyver_harem_spending_level = 3 }
+		value = calyver_harem_upkeep_high
+	}
+}
+
+### The favor pool ###
+# Each favor update, a player's consorts share a pool of favor gains instead of each taking all they would.
+# Losses are not pooled. Each consort's claim is her favor gains as the favor system counts them (favor_points_additions),
+# taken from the previous update (var:hp_favor_claim). Every claim is met up to the floor first, so at Low spending each
+# consort can hold her ground against the usual decline; what is left of the pool is shared in proportion to the
+# claims above the floor, so the consorts who would gain most still gain most.
+
+# Root = a ruler. Favor guaranteed to each consort's claim before the rest is shared: about the decline at Neutral.
+calyver_favor_pool_floor_value = {
+	value = 8
+	if = {
+		limit = { calyver_harem_spending_level = 0 }
+		value = 0
+	}
+}
+# Root = a ruler. Pool per consort, a month, at each spending level
+calyver_favor_pool_allowance = {
+	value = 0
+	if = {
+		limit = { calyver_harem_spending_level = 1 }
+		value = 10
+	}
+	else_if = {
+		limit = { calyver_harem_spending_level = 2 }
+		value = 16
+	}
+	else_if = {
+		limit = { calyver_harem_spending_level = 3 }
+		value = 26
+	}
+}
+# Root = a ruler. The whole pool
+calyver_favor_pool_size = {
+	value = 0
+	every_consort = {
+		limit = { is_valid_for_favor_system_trigger = { HAREM_LIEGE = root } }
+		add = 1
+	}
+	multiply = calyver_favor_pool_allowance
+}
+# Root = a ruler, with var:hp_favor_pool_floor set. Claims met in full up to the floor (a consort without a claim yet
+# is counted at the floor).
+calyver_favor_pool_guaranteed = {
+	value = 0
+	every_consort = {
+		limit = { is_valid_for_favor_system_trigger = { HAREM_LIEGE = root } }
+		add = {
+			value = root.var:hp_favor_pool_floor
+			if = {
+				limit = { has_variable = hp_favor_claim }
+				value = var:hp_favor_claim
+				max = root.var:hp_favor_pool_floor
+			}
+		}
+	}
+}
+# Root = a ruler, with var:hp_favor_pool_floor set. Claims beyond the floor
+calyver_favor_pool_excess_claims = {
+	value = 0
+	every_consort = {
+		limit = {
+			is_valid_for_favor_system_trigger = { HAREM_LIEGE = root }
+			has_variable = hp_favor_claim
+		}
+		add = {
+			value = var:hp_favor_claim
+			subtract = root.var:hp_favor_pool_floor
+			min = 0
+		}
+	}
+}
+# Root = a ruler, with var:hp_favor_pool_floor set. Share of each claim beyond the floor that the pool meets (0 to 1)
+calyver_favor_pool_share_value = {
+	value = 1
+	if = {
+		limit = { calyver_harem_spending_level = 0 }
+		value = 0
+	}
+	else_if = {
+		limit = { calyver_favor_pool_excess_claims > 0 }
+		value = calyver_favor_pool_size
+		subtract = calyver_favor_pool_guaranteed
+		min = 0
+		divide = calyver_favor_pool_excess_claims
+		max = 1
+	}
+}
+
+# Root = a consort, scope:harem_liege = her keeper (a player harem, var:hp_favor_claim set). Her favor gains this update.
+calyver_favor_pooled_additions = {
+	value = var:hp_favor_claim
+	max = scope:harem_liege.var:hp_favor_pool_floor
+	add = {
+		value = var:hp_favor_claim
+		subtract = scope:harem_liege.var:hp_favor_pool_floor
+		min = 0
+		multiply = scope:harem_liege.var:hp_favor_pool_share
+	}
+}

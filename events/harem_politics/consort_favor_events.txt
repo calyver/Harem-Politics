@@ -13,20 +13,7 @@ consort_favor_valuation.0001 = {
 		
 		every_ruler = {
 			limit = {
-				hp_accepts_harems = yes
-				is_landed_or_landless_administrative = yes
-				OR = {
-					is_ai = no
-					highest_held_title_tier >= tier_kingdom
-					any_consort = {
-						is_valid_for_favor_system_trigger = { HAREM_LIEGE = prev }
-						count >= 7
-					}
-				}
-				any_consort = {
-					is_valid_for_favor_system_trigger = { HAREM_LIEGE = prev }
-					count >= 4
-				}
+				calyver_has_favor_harem_trigger = yes
 			}
 			trigger_event = consort_favor_valuation.0002
 		}
@@ -104,26 +91,22 @@ consort_favor_valuation.0002 = {
 	hidden = yes
 
 	trigger = {
-		NOT = { has_game_rule = consort_favor_off }
-		hp_accepts_harems = yes
-		is_landed_or_landless_administrative = yes
 		highest_held_title_tier >= tier_county
-		OR = {
-			is_ai = no
-			highest_held_title_tier >= tier_kingdom
-			any_consort = {
-				is_valid_for_favor_system_trigger = { HAREM_LIEGE = root }
-				count >= 7
-			}
-		}
-		any_consort = {
-			is_valid_for_favor_system_trigger = { HAREM_LIEGE = root }
-			count >= 4
-		}
+		calyver_has_favor_harem_trigger = yes
 	}
 
 	immediate = {
 		save_scope_as = harem_liege
+		# Harem Politics: a player's harem shares a pool of favor, and pays for its household
+		if = {
+			limit = { is_ai = no }
+			calyver_harem_upkeep_update_effect = yes
+			calyver_favor_pool_setup_effect = yes
+		}
+		else_if = {
+			limit = { has_variable = hp_favor_pool_share }
+			calyver_favor_pool_clear_effect = yes
+		}
 		every_consort = {
 			limit = {
 				is_valid_for_favor_system_trigger = { HAREM_LIEGE = scope:harem_liege }
@@ -178,6 +161,17 @@ consort_favor_valuation.0003 = {
 		else_if = {
 			limit = {
 				has_variable = favor
+			}
+			# Harem Politics: the gains this consort would take, for this update's pool share and the next one's
+			if = {
+				limit = { scope:harem_liege = { has_variable = hp_favor_pool_share } }
+				set_variable = {
+					name = hp_favor_claim
+					value = {
+						value = favor_points_additions
+						min = 0
+					}
+				}
 			}
 			change_variable = {
 				name = favor
