@@ -230,6 +230,7 @@ window = {
 							}
 
 							# First rank: the four most favored spouses (the Head of the Harem aside). Empty, a single silhouette; the + at the end of the rule adds to the rank.
+							# With every seat taken (a single spouse who is the Head), no silhouette: only the greyed +.
 							hp_harem_section = {
 								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList('hp_harem_spouse_list') ) ), GreaterThan_int32( GetPlayer.GetMaxSpouses, '(int32)0' ) )]"
 								blockoverride "section_text"
@@ -249,7 +250,7 @@ window = {
 									}
 									# At the limit: greyed out, saying so
 									hp_harem_add_button = {
-										visible = "[And( And( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList('hp_harem_spouse_list') ) ), GetPlayer.IsPlayerInteractionShown( 'marry_off_interaction' ) ), Not( GreaterThan_int32( Subtract_int32( GetPlayer.GetMaxSpouses, FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'hp_harem_live_spouses' ) ) ), '(int32)0' ) ) )]"
+										visible = "[And( GetPlayer.IsPlayerInteractionShown( 'marry_off_interaction' ), Not( GreaterThan_int32( Subtract_int32( GetPlayer.GetMaxSpouses, FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'hp_harem_live_spouses' ) ) ), '(int32)0' ) ) )]"
 										blockoverride "add_click"
 										{
 											enabled = no
@@ -259,7 +260,7 @@ window = {
 								}
 							}
 							hp_harem_stage = {
-								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList('hp_harem_spouse_list') ) ), GreaterThan_int32( GetPlayer.GetMaxSpouses, '(int32)0' ) )]"
+								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList('hp_harem_spouse_list') ) ), GreaterThan_int32( Subtract_int32( GetPlayer.GetMaxSpouses, FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'hp_harem_live_spouses' ) ) ), '(int32)0' ) )]"
 
 								datacontext = "[GetIllustration( 'hp_harem_spouses_bg' )]"
 								blockoverride "stage_backdrop"
@@ -279,9 +280,9 @@ window = {
 								blockoverride "stage_content"
 								{
 									vbox = {
-										# No one yet: one empty figure, which offers to fill the rank
+										# No one yet: one empty figure, which offers to fill the rank (not when every seat is taken, e.g. by the Head of the Harem)
 										widget = {
-											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList('hp_harem_spouse_list') )]"
+											visible = "[And( IsDataModelEmpty( GetPlayer.MakeScope.GetList('hp_harem_spouse_list') ), GreaterThan_int32( Subtract_int32( GetPlayer.GetMaxSpouses, FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'hp_harem_live_spouses' ) ) ), '(int32)0' ) )]"
 											size = { 220 296 }
 
 											hp_harem_find_slot = {
