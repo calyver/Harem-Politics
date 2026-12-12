@@ -1,6 +1,7 @@
 ﻿# Harem Politics: vanilla portrait level triggers (00_clothing_triggers.txt, 1.21.1), overridden by key.
 # A consort dressing by favor (calyver_dresses_by_favor_trigger) gets the level from calyver_favor_dress_tier,
-# in the clothes of the keeper's culture for a spouse (as vanilla dresses spouses) and of their own for a concubine;
+# in the clothes of the keeper's culture for a spouse (as vanilla dresses spouses) or a concubine of the keeper's faith,
+# and of their own culture for a concubine of another faith;
 # everyone else goes through the vanilla body, unchanged, in trigger_else.
 # As in vanilla, high nobility, royalty and imperial overlap: the clothes file prefers the highest outfit a culture has.
 
@@ -736,8 +737,8 @@ portrait_royalty_african_headgear_trigger = {
 		}
 		portrait_can_use_noble_headgear_trigger = yes
 		calyver_favor_dress_tier >= 4
-		trigger_if = { # A spouse by the keeper's culture, as in vanilla: African clothing, or East African heritage outside Islam
-			limit = { is_spouse_of = court_owner }
+		trigger_if = { # A spouse, or a concubine of the keeper's faith, by the keeper's culture; as in vanilla: African clothing, or East African heritage outside Islam
+			limit = { calyver_favor_dress_keeper_culture_trigger = yes }
 			court_owner = {
 				OR = {
 					portrait_african_clothing_spouse_trigger = yes
@@ -845,11 +846,19 @@ portrait_royalty_african_headgear_trigger = {
 	}
 }
 
-# Root = a consort dressing by favor. The culture of their clothes: a spouse wears the keeper's, as vanilla's spouses
-# wear their primary spouse's; a concubine wears her own.
+# Root = a consort dressing by favor. Dressed in the keeper's culture: a spouse, as vanilla's spouses wear their
+# primary spouse's; a concubine only when she shares the keeper's faith (whatever her rite). Otherwise her own culture.
+calyver_favor_dress_keeper_culture_trigger = {
+	OR = {
+		is_spouse_of = court_owner
+		faith = court_owner.faith
+	}
+}
+
+# Root = a consort dressing by favor. The culture of their clothes (calyver_favor_dress_keeper_culture_trigger).
 calyver_favor_dress_culture_trigger = {
 	trigger_if = {
-		limit = { is_spouse_of = court_owner }
+		limit = { calyver_favor_dress_keeper_culture_trigger = yes }
 		court_owner = { portrait_$CULTURE_INPUT$_clothing_spouse_trigger = yes }
 	}
 	trigger_else = {
