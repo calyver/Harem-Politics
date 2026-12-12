@@ -148,9 +148,8 @@ calyver_rite_needs_concubine_standing_setup_trigger = {
 }
 
 # Root = a potential spouse or concubine. $CHARACTER$ = who would marry or keep them.
-# A spouse or former spouse of $CHARACTER$'s parent (a stepmother), or a current or former Elevated concubine
-# whom $CHARACTER$ did not keep.
-calyver_is_honored_mother_for_trigger = {
+# A spouse, concubine, former spouse or former concubine of $CHARACTER$'s parent.
+calyver_is_parent_partner_for_trigger = {
 	NOT = { is_parent_of = $CHARACTER$ }
 	OR = {
 		any_spouse = { is_parent_of = $CHARACTER$ }
@@ -158,28 +157,6 @@ calyver_is_honored_mother_for_trigger = {
 			even_if_dead = yes
 			is_parent_of = $CHARACTER$
 		}
-		AND = {
-			OR = {
-				has_trait = hp_concubine_elevated
-				has_trait = hp_former_concubine_elevated
-			}
-			NOT = { concubinist ?= $CHARACTER$ }
-			NOT = {
-				any_former_concubinist = {
-					even_if_dead = yes
-					this = $CHARACTER$
-				}
-			}
-		}
-	}
-}
-
-# Root = a potential spouse or concubine. $CHARACTER$ = who would marry or keep them.
-# A current or former concubine of $CHARACTER$'s parent, not covered by calyver_is_honored_mother_for_trigger.
-calyver_is_parents_concubine_for_trigger = {
-	NOT = { is_parent_of = $CHARACTER$ }
-	NOT = { calyver_is_honored_mother_for_trigger = { CHARACTER = $CHARACTER$ } }
-	OR = {
 		concubinist ?= { is_parent_of = $CHARACTER$ }
 		any_former_concubinist = {
 			even_if_dead = yes
@@ -189,32 +166,43 @@ calyver_is_parents_concubine_for_trigger = {
 }
 
 # Root = a potential spouse or concubine. $CHARACTER$ = who would marry or keep them.
-# A parent's partner or another keeper's Elevated concubine (either case above).
-calyver_is_kin_partner_for_trigger = {
+# A current or former Elevated concubine whom $CHARACTER$ did not keep.
+calyver_is_others_elevated_concubine_for_trigger = {
+	NOT = { is_parent_of = $CHARACTER$ }
 	OR = {
-		calyver_is_honored_mother_for_trigger = { CHARACTER = $CHARACTER$ }
-		calyver_is_parents_concubine_for_trigger = { CHARACTER = $CHARACTER$ }
+		has_trait = hp_concubine_elevated
+		has_trait = hp_former_concubine_elevated
+	}
+	NOT = { concubinist ?= $CHARACTER$ }
+	NOT = {
+		any_former_concubinist = {
+			even_if_dead = yes
+			this = $CHARACTER$
+		}
 	}
 }
 
-# Root = a potential spouse or concubine. $CHARACTER$ = who would marry or keep them.
-# $CHARACTER$'s Consanguinity doctrine decides whether they may take a parent's partner or another keeper's Elevated concubine
-# (zzz_calyver_consanguinity_doctrines.txt). Under Cousin Marriage the Cynical or Lustful may, and lose piety experience
-# for it on marriage or concubinage (calyver_kin_partner_devotion_charge_effect), so every route pays it.
+# Root = a potential spouse or concubine. $CHARACTER$ = who would marry or keep them. $MODE$ = marriage or concubinage.
+# $CHARACTER$'s rite decides, each rule with its own doctrine parameter per MODE:
+#	A parent's partner: Consanguinity (zzz_calyver_consanguinity_doctrines.txt). Lineal Prohibition and Close-kin Taboo
+#		forbid it; Cousin Marriage allows it only to the Cynical or Lustful; the laxer doctrines allow it.
+#	Another keeper's Elevated concubine: Concubine Mothers. Either Elevated Mothers allows it only to the Cynical or
+#		Lustful; No Elevation allows it.
+# The Cynical or Lustful lose piety experience for it on marriage or concubinage (calyver_kin_partner_devotion_charge_effect).
 calyver_kin_partner_allowed_trigger = {
 	trigger_if = {
-		limit = { calyver_is_kin_partner_for_trigger = { CHARACTER = $CHARACTER$ } }
+		limit = { calyver_is_parent_partner_for_trigger = { CHARACTER = $CHARACTER$ } }
 		trigger_if = {
-			limit = { $CHARACTER$.rite ?= { rite_has_parameter = hp_kin_partner_forbidden } }
+			limit = { $CHARACTER$.rite ?= { rite_has_parameter = hp_parent_partner_$MODE$_forbidden } }
 			custom_tooltip = {
-				text = hp_kin_partner_forbidden_tt
+				text = hp_parent_partner_$MODE$_forbidden_tt
 				always = no
 			}
 		}
 		trigger_if = {
-			limit = { $CHARACTER$.rite ?= { rite_has_parameter = hp_kin_partner_cynical_lustful } }
+			limit = { $CHARACTER$.rite ?= { rite_has_parameter = hp_parent_partner_$MODE$_cynical_lustful } }
 			custom_tooltip = {
-				text = hp_kin_partner_cynical_lustful_tt
+				text = hp_parent_partner_$MODE$_cynical_lustful_tt
 				$CHARACTER$ = {
 					OR = {
 						has_trait = cynical
@@ -224,11 +212,26 @@ calyver_kin_partner_allowed_trigger = {
 			}
 		}
 	}
+	trigger_if = {
+		limit = {
+			calyver_is_others_elevated_concubine_for_trigger = { CHARACTER = $CHARACTER$ }
+			$CHARACTER$.rite ?= { rite_has_parameter = hp_elevated_$MODE$_cynical_lustful }
+		}
+		custom_tooltip = {
+			text = hp_elevated_$MODE$_cynical_lustful_tt
+			$CHARACTER$ = {
+				OR = {
+					has_trait = cynical
+					has_trait = lustful
+				}
+			}
+		}
+	}
 }
 
 # Root = a potential concubine. $TAKER$ = who would keep her. The concubine-standing rules for taking someone as a concubine.
 calyver_concubine_standing_allows_taking_trigger = {
-	calyver_kin_partner_allowed_trigger = { CHARACTER = $TAKER$ }
+	calyver_kin_partner_allowed_trigger = { CHARACTER = $TAKER$ MODE = concubinage }
 }
 
 # Root = the potential concubine, for event options. The rules of make_concubine_interaction that an event does not already check.
