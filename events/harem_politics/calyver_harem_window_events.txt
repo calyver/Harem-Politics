@@ -1,8 +1,8 @@
 ﻿namespace = calyver_harem_window
 
-# Root = someone who just became a consort of scope:harem_liege. If the keeper's harem already runs on favor
-# (their other consorts have it), the newcomer is valued now rather than at the next review, and an open Harem
-# window shows it.
+# Root = someone who just became a consort of scope:harem_liege (or one found without favor). If the keeper's
+# harem runs on favor (the same test as the review, consort_favor_valuation.0002), the consort is valued now
+# rather than at the next review, and an open Harem window shows it.
 calyver_harem_window.0001 = {
 	hidden = yes
 
@@ -12,7 +12,21 @@ calyver_harem_window.0001 = {
 		is_valid_for_favor_system_trigger = { HAREM_LIEGE = scope:harem_liege }
 		scope:harem_liege = {
 			NOT = { has_game_rule = consort_favor_off }
-			any_consort = { has_variable = favor }
+			hp_accepts_harems = yes
+			is_landed_or_landless_administrative = yes
+			highest_held_title_tier >= tier_county
+			OR = {
+				is_ai = no
+				highest_held_title_tier >= tier_kingdom
+				any_consort = {
+					is_valid_for_favor_system_trigger = { HAREM_LIEGE = scope:harem_liege }
+					count >= 7
+				}
+			}
+			any_consort = {
+				is_valid_for_favor_system_trigger = { HAREM_LIEGE = scope:harem_liege }
+				count >= 4
+			}
 		}
 	}
 
@@ -23,7 +37,17 @@ calyver_harem_window.0001 = {
 		}
 		clear_favor_modifiers_effect = yes
 		add_favor_modifiers_effect = yes
-		scope:harem_liege = { calyver_refresh_open_harem_window_effect = yes }
+		# The harem may only now run on favor (a fourth consort): the others are valued too
+		scope:harem_liege = {
+			every_consort = {
+				limit = {
+					NOT = { this = root }
+					NOT = { has_variable = favor }
+				}
+				trigger_event = calyver_harem_window.0001
+			}
+			calyver_refresh_open_harem_window_effect = yes
+		}
 	}
 }
 
