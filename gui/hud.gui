@@ -381,6 +381,20 @@ widget = {
 
 		using = Animation_ShowHide_Quick
 
+		# Harem Politics: clear stale show_harem_window (e.g. after reloading a save made while the Harem window was open)
+		widget = {
+			name = "hp_harem_stale_cleanup"
+			size = { 0 0 }
+			alwaystransparent = yes
+			visible_at_creation = no
+			visible = "[And( GetPlayer.IsValid, Not( IsGameViewOpen( 'factions_window' ) ) )]"
+
+			state = {
+				name = _show
+				on_start = "[GetScriptedGui( 'hp_close_harem_window' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+		}
+
 		vbox = {
 			alwaystransparent = no
 			filter_mouse = all
@@ -704,18 +718,36 @@ widget = {
 
 				}
 
+				# Harem Politics: when the Harem overlay is open over Factions, keep the Factions button unpressed
+				# and let clicking it (or pressing its hotkey) reveal Factions in one click instead of closing both.
 				widget_hud_main_tab = {
 					name = "tab_factions" #tutorial uses this
-					visible = "[And( Not( IsPatrician( GetPlayer ) ), Or( Or( GetPlayer.IsInAFaction, GetPlayer.IsLandedRuler ), GetPlayer.HasLiege) )]"
+					visible = "[And( And( Not( IsPatrician( GetPlayer ) ), Or( Or( GetPlayer.IsInAFaction, GetPlayer.IsLandedRuler ), GetPlayer.HasLiege ) ), Not( And( GetPlayer.MakeScope.Var( 'show_harem_window' ).IsSet, IsGameViewOpen( 'factions_window' ) ) ) )]"
 
 					blockoverride "maintab_button"
 					{
 						texture = "gfx/interface/icons/hud_maintab/maintab_factions.dds"
 
+						onclick = "[GetScriptedGui( 'hp_close_harem_window' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 						onclick = "[ToggleGameView('factions_window')]"
 						shortcut = "factions_window"
 						tooltip = "FACTION_BUTTON"
 						down = "[IsGameViewOpen('factions_window')]"
+					}
+				}
+
+				widget_hud_main_tab = {
+					name = "hp_tab_factions_from_harem"
+					visible = "[And( And( Not( IsPatrician( GetPlayer ) ), Or( Or( GetPlayer.IsInAFaction, GetPlayer.IsLandedRuler ), GetPlayer.HasLiege ) ), And( GetPlayer.MakeScope.Var( 'show_harem_window' ).IsSet, IsGameViewOpen( 'factions_window' ) ) )]"
+
+					blockoverride "maintab_button"
+					{
+						texture = "gfx/interface/icons/hud_maintab/maintab_factions.dds"
+
+						onclick = "[GetScriptedGui( 'hp_close_harem_window' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						shortcut = "factions_window"
+						tooltip = "FACTION_BUTTON"
+						down = no
 					}
 				}
 			}
