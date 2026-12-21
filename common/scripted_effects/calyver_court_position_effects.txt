@@ -1031,37 +1031,32 @@ imperial_concubine_gained_court_position_effect = {
 			save_scope_as = imperial_concubine
 		}
 		hidden_effect = {
-			# Shared effects
-			every_courtier = {
+			if = { # Brand new promotion of a threatening IC (hoisted to skip scanning courtiers)
 				limit = {
-					this != scope:employee
-					is_active_harem_member_trigger = {
-						LIEGE = scope:liege
+					scope:imperial_concubine = {
+						NOR = {
+							has_demoted_or_divorced_as_ps_opinion_trigger = {
+								TARGET = scope:liege
+							}
+							has_demoted_or_divorced_as_hc_opinion_trigger = {
+								TARGET = scope:liege
+							}
+						}
+						OR = {
+							has_relation_lover = scope:liege
+							has_relation_soulmate = scope:liege
+							harem_politics_favored_consort_trigger = yes
+							scope:liege.primary_heir ?= {
+								is_child_of = scope:imperial_concubine
+							}
+						}
 					}
 				}
-				add_to_list = harem_members_list
-			}
-			every_in_list = {
-				list = harem_members_list
-				if = {
-					limit = { # Brand new promotion
-						scope:imperial_concubine = {
-							NOR = {
-								has_demoted_or_divorced_as_ps_opinion_trigger = {
-									TARGET = scope:liege
-								}
-								has_demoted_or_divorced_as_hc_opinion_trigger = {
-									TARGET = scope:liege
-								}
-							}
-							OR = {
-								has_relation_lover = scope:liege
-								has_relation_soulmate = scope:liege
-
-								has_character_modifier = favored_consort_modifier
-								has_character_modifier = beloved_consort_modifier
-								has_character_modifier = favor_boost_modifier
-							}
+				every_courtier = {
+					limit = {
+						this != scope:employee
+						is_active_harem_member_trigger = {
+							LIEGE = scope:liege
 						}
 					}
 					# Update their opinion
@@ -1084,17 +1079,17 @@ imperial_concubine_gained_court_position_effect = {
 								value <= low_positive_opinion
 							}
 						}
-						# Update the head of the harem's opinion on the Grand Consort
-						if = { # The heads will feel threatened if the Imperial Concubine is highly favored
+						# Update authorities' opinion on the Imperial Concubine
+						if = { # The Head, the PS, ranked consorts, and other relatives will feel threatened
 							limit = {
 								OR = {
 									is_head_of_the_harem_trigger = {
 										LIEGE = scope:liege
 									}
+									scope:liege.primary_spouse ?= this
 									is_ranked_consort_trigger = {
 										LIEGE = scope:liege
 									}
-									scope:liege.primary_spouse ?= this
 									AND = {
 										NOT = { is_consort_of = scope:liege }
 										OR = {
@@ -1105,23 +1100,32 @@ imperial_concubine_gained_court_position_effect = {
 										}
 									}
 								}
-								OR = {
-									has_trait = craven
-									has_trait = paranoid
-									has_trait = shy
-
-									harem_politics_evil_consort_trigger = yes
-									has_any_bad_relationship_with_character_trigger = { CHARACTER = scope:employee }
-								}
-								NOT = { has_trait = trusting }
 							}
-							add_opinion = {
-								target = scope:employee
-								modifier = threatening_consort_opinion
-								opinion = -10
+							if = {
+								limit = {
+									OR = {
+										has_trait = craven
+										has_trait = paranoid
+										has_trait = shy
+
+										harem_politics_evil_consort_trigger = yes
+										has_any_bad_relationship_with_character_trigger = { CHARACTER = scope:employee }
+									}
+									NOT = { has_trait = trusting }
+								}
+								add_opinion = {
+									target = scope:employee
+									modifier = threatening_consort_opinion
+									opinion = -10
+								}
+								add_opinion = { #Feeling the pressure
+									modifier = respect_opinion
+									opinion = -5
+									target = scope:liege
+								}
 							}
 						}
-						# Others will lose opinion of the Imperial Concubine is favored
+						# Lower-ranked consorts may feel envy
 						else_if = {
 							limit = {
 								is_consort_of = scope:liege
@@ -1133,22 +1137,11 @@ imperial_concubine_gained_court_position_effect = {
 									hp_accepts_harems = yes
 								}
 								NOR = {
-									is_head_of_the_harem_trigger = {
-										LIEGE = scope:liege
-									}
-									is_ranked_consort_trigger = {
-										LIEGE = scope:liege
-									}
-									scope:liege.primary_spouse ?= this
+									has_any_bad_relationship_with_character_trigger = { CHARACTER = scope:liege }
 									has_opinion_modifier = {
 										target = scope:employee
 										modifier = envy_consort_opinion
 									}
-									has_opinion_modifier = {
-										target = scope:employee
-										modifier = threatening_consort_opinion
-									}
-									has_any_bad_relationship_with_character_trigger = { CHARACTER = scope:liege }
 								}
 							}
 							add_opinion = {
@@ -1161,12 +1154,6 @@ imperial_concubine_gained_court_position_effect = {
 						limit = {
 							scope:employee = {
 								harem_politics_evil_consort_trigger = yes
-								OR = {
-									has_character_modifier = beloved_consort_modifier
-									has_character_modifier = favor_boost_modifier
-									has_relation_lover = scope:liege
-									has_relation_soulmate = scope:liege
-								}
 							}
 						}
 						stress_impact = {
@@ -1260,27 +1247,26 @@ imperial_concubine_gained_court_position_effect = {
 						}
 					}
 
-					hidden_effect = {
-						every_close_family_member = {
-							limit = {
-								this != scope:liege
-								hp_accepts_harems = yes
-								NOR = {
-									has_opinion_modifier = {
-										target = scope:liege
-										modifier = forced_family_concubine_marriage_opinion
-									}
-									has_opinion_modifier = {
-										target = scope:liege
-										modifier = thankful_consort_relative_opinion
-									}
+					every_close_family_member = {
+						limit = {
+							this != scope:liege
+							hp_accepts_harems = yes
+							NOR = {
+								has_opinion_modifier = {
+									target = scope:liege
+									modifier = forced_family_concubine_marriage_opinion
+								}
+								has_opinion_modifier = {
+									target = scope:liege
+									modifier = thankful_consort_relative_opinion
 								}
 							}
-							add_opinion = {
-								target = scope:liege
-								modifier = thankful_consort_relative_opinion
-								opinion = 5
-							}
+						}
+						custom = all_close_family_members_of_kicked_characters
+						add_opinion = {
+							target = scope:liege
+							modifier = thankful_consort_relative_opinion
+							opinion = 5
 						}
 					}
 				}
