@@ -2016,6 +2016,133 @@ grand_consort_task_promote_harmony = {
 		remove_character_flag = gc_promoting_harmony
 	}
 
+	on_monthly = {
+		save_scope_as = grand_consort_position_holder
+		liege_or_court_owner = { save_scope_as = notification_character }
+		scope:notification_character = {
+			random_list = {
+				1 = { # Two consorts improve their relationship
+					random_consort = {
+						limit = {
+							is_courtier_of = scope:notification_character
+							is_imprisoned = no
+							is_capable_adult = yes
+							save_temporary_scope_as = candidate_1
+							scope:notification_character = {
+								any_consort = {
+									this != scope:candidate_1
+									is_courtier_of = scope:notification_character
+									is_imprisoned = no
+									is_capable_adult = yes
+									NOT = { has_relation_best_friend = scope:candidate_1 }
+									NAND = {
+										has_relation_friend = scope:candidate_1
+										NOT = { can_set_relation_best_friend_trigger = { CHARACTER = scope:candidate_1 } }
+									}
+								}
+							}
+						}
+						save_scope_as = consort_1
+					}
+					if = {
+						limit = {
+							exists = scope:consort_1
+						}
+						random_consort = {
+							limit = {
+								this != scope:consort_1
+								is_courtier_of = scope:notification_character
+								is_imprisoned = no
+								is_capable_adult = yes
+								NOT = { has_relation_best_friend = scope:consort_1 }
+								NAND = {
+									has_relation_friend = scope:consort_1
+									NOT = { can_set_relation_best_friend_trigger = { CHARACTER = scope:consort_1 } }
+								}
+							}
+							weight = {
+								base = 1
+								modifier = {
+									has_relation_nemesis = scope:consort_1
+									add = 5
+								}
+								modifier = {
+									has_relation_rival = scope:consort_1
+									add = 5
+								}
+								modifier = {
+									has_relation_potential_rival = scope:consort_1
+									add = 2
+								}
+							}
+							save_scope_as = consort_2
+						}
+						if = {
+							limit = {
+								exists = scope:consort_2
+							}
+							if = {
+								limit = {
+									scope:notification_character = {
+										is_ai = no
+									}
+								}
+								scope:notification_character = {
+									send_interface_toast = {
+										type = event_generic_good
+										title = grand_consort_task_promote_harmony_toast_t
+										left_icon = scope:consort_1
+										right_icon = scope:consort_2
+										scope:consort_1 = {
+											grand_consort_improve_relationship_effect = {
+												TARGET = scope:consort_2
+												REASON = consort_friendship_reason
+											}
+										}
+									}
+								}
+							}
+							else = {
+								scope:consort_1 = {
+									grand_consort_improve_relationship_effect = {
+										TARGET = scope:consort_2
+										REASON = consort_friendship_reason
+									}
+								}
+							}
+						}
+					}
+				}
+				11 = { # Nothing (1/12 at aptitude 1 -> 1/10 at 2 -> 1/8 at 3 -> 1/5 at 4 -> 1/3 at 5)
+					modifier = {
+						scope:grand_consort_position_holder = {
+							aptitude:grand_consort_court_position >= 2
+						}
+						add = -2
+					}
+					modifier = {
+						scope:grand_consort_position_holder = {
+							aptitude:grand_consort_court_position >= 3
+						}
+						add = -2
+					}
+					modifier = {
+						scope:grand_consort_position_holder = {
+							aptitude:grand_consort_court_position >= 4
+						}
+						add = -3
+					}
+					modifier = {
+						scope:grand_consort_position_holder = {
+							aptitude:grand_consort_court_position >= 5
+						}
+						add = -2
+					}
+				}
+			}
+		}
+	}
+
 	ai_will_do = {
 		value = 25
 		# Low aptitude
