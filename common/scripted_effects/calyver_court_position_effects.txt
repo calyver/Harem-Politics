@@ -135,9 +135,45 @@ high_consort_gained_court_position_effect = {
 									}
 								}
 							}
-							add_opinion = {
-								target = scope:employee
-								modifier = envy_consort_opinion
+							if = { # Senior IC passed over by a first-time non-IC High Consort
+								limit = {
+									is_imperial_concubine_trigger = {
+										LIEGE = scope:liege
+									}
+									var:ic_service_liege ?= scope:liege
+									consort_ic_service_months_value >= 12
+									NOR = {
+										has_trait = humble
+										has_trait = content
+									}
+									scope:employee = {
+										NOT = {
+											has_demoted_or_divorced_as_hc_opinion_trigger = {
+												TARGET = scope:liege
+											}
+										}
+										OR = {
+											NOT = { var:ic_service_liege ?= scope:liege }
+											consort_ic_service_months_value < 12
+										}
+									}
+								}
+								add_opinion = {
+									target = scope:employee
+									modifier = envy_consort_opinion
+									opinion = -15
+								}
+								add_opinion = {
+									target = scope:liege
+									modifier = disappointed_opinion
+									opinion = -10
+								}
+							}
+							else = {
+								add_opinion = {
+									target = scope:employee
+									modifier = envy_consort_opinion
+								}
 							}
 						}
 					}
