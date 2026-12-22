@@ -1050,17 +1050,46 @@ consort_primary_heir_aptitude_value = {
 	}
 }
 
-# Respect the hierarchy - Imperial Concubines (+20 across all Four Consorts)
+# Helper: total months elapsed since year 0 (for tracking court position service duration)
+current_total_months_value = {
+	value = current_year
+	multiply = 12
+	add = current_month
+}
+
+# Helper: completed months served as Imperial Concubine for current employer (frozen once promoted to HC)
+consort_ic_service_months_value = {
+	value = 0
+	if = {
+		limit = { has_variable = ic_service_months_earned }
+		value = var:ic_service_months_earned
+	}
+	else_if = {
+		limit = { has_variable = ic_service_start_month }
+		value = current_total_months_value
+		subtract = var:ic_service_start_month
+		min = 0
+	}
+}
+
+# Respect the hierarchy - Imperial Concubines (+5 per completed year as IC for this liege, max +20 at 4+ years)
 high_consort_hierarchy_aptitude_value = {
 	if = {
 		limit = {
+			exists = employer
+			var:ic_service_liege ?= employer
 			OR = {
 				has_imperial_concubine_position_trigger = yes
-				has_character_flag = imperial_concubine_flag
+				has_high_consort_position_trigger = yes
 			}
+			consort_ic_service_months_value >= 12
 		}
 		add = {
-			value = 20
+			value = consort_ic_service_months_value
+			divide = 12
+			floor = yes
+			multiply = 5
+			max = 20
 			desc = grand_consort_imperial_concubine_description
 		}
 	}

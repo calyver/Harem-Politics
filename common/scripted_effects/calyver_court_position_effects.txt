@@ -234,6 +234,19 @@ high_consort_gained_court_position_effect = {
 				}
 			}
 			clear_negative_consort_modifiers_effect = yes # They're no longer unfavored
+			hidden_effect = { # Freeze earned IC seniority months upon promotion to HC
+				if = {
+					limit = {
+						var:ic_service_liege ?= scope:liege
+						has_variable = ic_service_start_month
+						NOT = { has_variable = ic_service_months_earned }
+					}
+					set_variable = {
+						name = ic_service_months_earned
+						value = consort_ic_service_months_value
+					}
+				}
+			}
 			hidden_effect = { # Notify relatives
 				every_close_family_member = {
 					limit = {
@@ -709,10 +722,38 @@ high_consort_revoked_court_position_effect = {
 				}
 			}
 		}
+		hidden_effect = {
+			clear_ic_service_variables_effect = yes
+		}
+	}
+}
+# Helper: clears Imperial Concubine seniority tracking variables
+clear_ic_service_variables_effect = {
+	if = {
+		limit = { has_variable = ic_service_liege }
+		remove_variable = ic_service_liege
+	}
+	if = {
+		limit = { has_variable = ic_service_start_month }
+		remove_variable = ic_service_start_month
+	}
+	if = {
+		limit = { has_variable = ic_service_months_earned }
+		remove_variable = ic_service_months_earned
 	}
 }
 #Invalidated position
 high_consort_invalidated_court_position_effect = {
+	scope:employee = {
+		hidden_effect = {
+			if = { # Keep earned IC seniority if moving directly to another HC title (e.g., Pure -> Noble Consort)
+				limit = {
+					NOT = { has_high_consort_position_trigger = yes }
+				}
+				clear_ic_service_variables_effect = yes
+			}
+		}
+	}
 }
 
 ranked_consort_event_appointment_effect = {
@@ -1192,7 +1233,20 @@ imperial_concubine_gained_court_position_effect = {
 				}
 			}
 			clear_negative_consort_modifiers_effect = yes # They're no longer unfavored
-			add_character_flag = imperial_concubine_flag
+			hidden_effect = { # Track IC service start & liege for HC hierarchy aptitude
+				set_variable = {
+					name = ic_service_liege
+					value = scope:liege
+				}
+				set_variable = {
+					name = ic_service_start_month
+					value = current_total_months_value
+				}
+				if = {
+					limit = { has_variable = ic_service_months_earned }
+					remove_variable = ic_service_months_earned
+				}
+			}
 			hidden_effect = { # Notify relatives
 				every_close_family_member = {
 					limit = {
@@ -1515,17 +1569,36 @@ imperial_concubine_revoked_court_position_effect = {
 			# Prestige loss
 			add_prestige = { value = minor_prestige_loss }
 		}
-		if = {
-			limit = {
-				has_character_flag = imperial_concubine_flag
-			}
-			remove_character_flag = imperial_concubine_flag
+		hidden_effect = {
+			clear_ic_service_variables_effect = yes
 		}
 	}
 }
 # Checked til here. Continue below
 imperial_concubine_invalidated_court_position_effect = {
-
+	scope:employee = {
+		hidden_effect = {
+			if = { # Promoted directly to High Consort: freeze earned IC seniority instead of clearing
+				limit = {
+					has_high_consort_position_trigger = yes
+				}
+				if = {
+					limit = {
+						var:ic_service_liege ?= scope:liege
+						has_variable = ic_service_start_month
+						NOT = { has_variable = ic_service_months_earned }
+					}
+					set_variable = {
+						name = ic_service_months_earned
+						value = consort_ic_service_months_value
+					}
+				}
+			}
+			else = { # Lost IC via imprisonment, kidnapping, divorce, etc.: clear IC seniority
+				clear_ic_service_variables_effect = yes
+			}
+		}
+	}
 }
 
 # Task effects #
