@@ -197,20 +197,30 @@ is_active_harem_member_trigger = {
 				hp_has_seniority_based_harem_relatives_trigger = yes
 			}
 		}
-		trigger_if = { # Your elders will manage the harem only if it's small
+		OR = {
+			is_parent_of = $LIEGE$
+			is_grandparent_of = $LIEGE$
+		}
+		trigger_if = { # Sovereign kings and above: elders only step in if no active spouse or Grand Consort exists
 			limit = {
-				NOR = {
-					is_parent_of = $LIEGE$
-					is_grandparent_of = $LIEGE$
+				$LIEGE$ = {
+					hp_is_sovereign_trigger = yes
+					highest_held_title_tier >= tier_kingdom
 				}
 			}
 			$LIEGE$ = {
-				hp_is_sovereign_trigger = yes
-				highest_held_title_tier >= tier_kingdom
+				NOT = {
+					any_spouse = {
+						is_eligible_harem_member_trigger = {
+							LIEGE = $LIEGE$
+						}
+					}
+				}
+				employs_high_consort_court_position_trigger = no
 			}
 		}
-		trigger_else = { # Else, it would be more filial to let a consort manage the harem
-			always = no
+		trigger_else = { # Regular households (non-sovereign or below kingdom): Grandmother/Mother are always active
+			always = yes
 		}
 	}
 	trigger_else = {
@@ -860,6 +870,7 @@ is_head_of_the_harem_trigger = {
 			limit = {
 				$LIEGE$ = {
 					hp_is_sovereign_trigger = yes
+					highest_held_title_tier >= tier_kingdom
 					hp_has_seniority_based_harem_relatives_trigger = yes
 				}
 			}
