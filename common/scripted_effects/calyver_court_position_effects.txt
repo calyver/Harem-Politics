@@ -1358,10 +1358,12 @@ imperial_concubine_revoked_court_position_effect = {
 								scope:employee = {
 									harem_politics_evil_consort_trigger = yes
 									OR = {
-										has_character_modifier = beloved_consort_modifier
-										has_character_modifier = favor_boost_modifier
 										has_relation_lover = scope:liege
 										has_relation_soulmate = scope:liege
+										harem_politics_favored_consort_trigger = yes
+										scope:liege.primary_heir ?= {
+											is_child_of = scope:employee
+										}
 									}
 								}
 							}
@@ -1387,21 +1389,21 @@ imperial_concubine_revoked_court_position_effect = {
 					forgiving = miniscule_stress_impact_gain
 				}
 				if = {
-					limit = { 
+					limit = {
 						has_trait = just
-						NOT = { has_imprisonment_reason = scope:employee }
 					}
-					stress_impact = {
-						just = miniscule_stress_impact_gain
+					if = {
+						limit = {
+							NOT = { has_imprisonment_reason = scope:employee }
+						}
+						stress_impact = {
+							just = miniscule_stress_impact_gain
+						}
 					}
-				}
-				else_if = {
-					limit = { 
-						has_trait = just
-						has_imprisonment_reason = scope:employee
-					}
-					stress_impact = {
-						just = miniscule_stress_impact_loss
+					else = {
+						stress_impact = {
+							just = miniscule_stress_impact_loss
+						}
 					}
 				}
 			}
@@ -1410,7 +1412,7 @@ imperial_concubine_revoked_court_position_effect = {
 			add_house_unity_interaction_effect = {
 				CHARACTER = scope:liege
 				TARGET = scope:employee
-				VALUE = minor_unity_loss
+				VALUE = miniscule_unity_loss
 				DESC = clan_unity_demotion.desc
 				REVERSE_NON_HOUSE_TARGET = no
 			}
@@ -1433,17 +1435,14 @@ imperial_concubine_revoked_court_position_effect = {
 					NOT = {
 						has_character_flag = block_favor_progress_effect_flag
 					}
-				}	
-				calyver_favor_big_loss_effect = yes
+				}
+				calyver_favor_medium_loss_effect = yes
+			}
+			else = {
+				remove_character_flag = block_favor_progress_effect_flag
 			}
 			# Demoted modifier
 			add_character_modifier = demoted_spouse_modifier
-			if = {
-				limit = {
-					has_character_flag = block_favor_progress_effect_flag
-				}
-				remove_character_flag = block_favor_progress_effect_flag
-			}
 			#Progress towards rivals
 			if = {
 				limit = {
@@ -1457,10 +1456,7 @@ imperial_concubine_revoked_court_position_effect = {
 					OPINION = default_rival_opinion
 				}
 			}
-			else_if = {
-				limit = {
-					has_character_flag = block_rival_progress_effect_flag
-				}
+			else = {
 				remove_character_flag = block_rival_progress_effect_flag
 			}
 
@@ -1475,6 +1471,7 @@ imperial_concubine_revoked_court_position_effect = {
 					add_opinion = {
 						modifier = demoted_concubine_marriage_opinion
 						target = scope:liege
+						opinion = -10
 					}
 				}
 				hidden_effect = {
