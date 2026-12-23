@@ -524,7 +524,7 @@ hp_select_concubine_location_effect = {
 				limit = {
 					hp_uses_islamic_harem_trigger = yes
 				}
-				# 1) CHECK FOR NEIGHBORS FIRST, THEN ADD THEIR PROVINCES
+				# 1) Try a neighboring non-Muslim top liege's non-Muslim province
 				if = {
 					limit = {
 						any_neighboring_and_across_water_top_liege_realm_owner = {
@@ -534,133 +534,99 @@ hp_select_concubine_location_effect = {
 							}
 						}
 					}
-					every_neighboring_and_across_water_top_liege_realm_owner = {
+					random_neighboring_and_across_water_top_liege_realm_owner = {
 						limit = {
 							religion != religion:islam_religion
+							any_realm_province = {
+								religion != religion:islam_religion
+							}
 						}
-						every_realm_province = {
+						random_realm_province = {
 							limit = {
 								religion != religion:islam_religion
 							}
-							add_to_temporary_list = concubine_location_list
-						}
-					}
-				}
-				# 2) IF FEWER THAN 3, ADD OWN REALM
-				if = {
-					limit = {
-						any_in_list = {
-							list = concubine_location_list
-							count = 0
-						}
-						any_realm_province = {
-							NOR = {
-								religion = religion:islam_religion
-								is_in_list = concubine_location_list
-							}
-						}
-					}
-					every_realm_province = {
-						limit = {
-							NOR = {
-								religion = religion:islam_religion
-								is_in_list = concubine_location_list
-							}
-						}
-						add_to_temporary_list = concubine_location_list
-					}
-				}
-				# 3) IF STILL FEWER THAN 3, ADD TOP LIEGE'S REALM
-				if = {
-					limit = {
-						any_in_list = {
-							list = concubine_location_list
-							count = 0
-						}
-						top_liege ?= {
-							this != scope:liege
-							any_realm_province = {
-								NOR = {
-									religion = religion:islam_religion
-									is_in_list = concubine_location_list
+							weight = {
+								base = 10
+								modifier = {
+									add = recruit_muslim_concubines_county_value
 								}
 							}
+							save_scope_as = concubine_location
+						}
+					}
+				}
+				# 2) Fallback: own realm's non-Muslim province
+				if = {
+					limit = {
+						NOT = { exists = scope:concubine_location }
+					}
+					random_realm_province = {
+						limit = {
+							religion != religion:islam_religion
+						}
+						save_scope_as = concubine_location
+					}
+				}
+				# 3) Fallback: top liege's non-Muslim province
+				if = {
+					limit = {
+						NOT = { exists = scope:concubine_location }
+						top_liege ?= {
+							this != scope:liege
 						}
 					}
 					top_liege = {
-						every_realm_province = {
+						random_realm_province = {
 							limit = {
-								NOR = {
-									religion = religion:islam_religion
-									is_in_list = concubine_location_list
-								}
+								religion != religion:islam_religion
 							}
-							add_to_temporary_list = concubine_location_list
+							save_scope_as = concubine_location
 						}
 					}
 				}
 			}
-			# PICK A LOCATION
+			# Fallbacks (non-Islamic harems, or if no non-Muslim province was found)
 			if = {
 				limit = {
-					any_in_list = {
-						list = concubine_location_list
-						count = 1
-					}
+					NOT = { exists = scope:concubine_location }
 				}
-				random_in_list = {
-					list = concubine_location_list
-					save_scope_as = concubine_location
-				}
-			}
-			else_if = {
-				limit = {
-					any_in_list = {
-						list = concubine_location_list
-						count > 1
-					}
-				}
-				ordered_in_list = {
-					list = concubine_location_list
-					order_by = {
-						value = 1
-						add = recruit_muslim_concubines_county_value
-					}
-					save_scope_as = concubine_location
-				}
-			}
-			else_if = {
-				limit = {
-					exists = capital_province
-				}
-				capital_province = {
-					save_scope_as = concubine_location
-				}
-			}
-			else_if = {
-				limit = {
-					exists = location.province_owner
-				}
-				location.county.title_province = {
-					save_scope_as = concubine_location
-				}
-			}
-			else_if = {
-				limit = {
-					any_neighboring_province = {
-						exists = county
-					}
-				}
-				random_neighboring_province = {
+				if = {
 					limit = {
-						exists = county
+						exists = capital_province
 					}
-					save_scope_as = concubine_location
+					capital_province = {
+						save_scope_as = concubine_location
+					}
 				}
-			}
-			else = { # Last resort
-				random_province = {
-					save_scope_as = concubine_location
+				else_if = {
+					limit = {
+						exists = location.province_owner
+					}
+					location.county.title_province = {
+						save_scope_as = concubine_location
+					}
+				}
+				else_if = {
+					limit = {
+						location ?= {
+							any_neighboring_province = {
+								exists = county
+							}
+						}
+					}
+					location = {
+						random_neighboring_province = {
+							limit = {
+								exists = county
+							}
+							save_scope_as = concubine_location
+						}
+					}
+				}
+				else = { # Last resort
+					random_province = {
+						save_scope_as = concubine_location
+					}
 				}
 			}
 		}
