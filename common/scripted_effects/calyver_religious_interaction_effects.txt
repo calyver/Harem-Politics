@@ -15,7 +15,10 @@ convert_family_to_faith_effect = {
 		## Harem Politics effect ##
 		if = {
 			limit = {
-				scope:puppet_or_actor.religion = religion:islam_religion
+				scope:puppet_or_actor = {
+					hp_uses_islamic_harem_trigger = yes
+					NOT = { has_title = title:e_minister_of_rites }
+				}
 				religion != religion:islam_religion
 				NOT = { # Don't make them eligible to concubinage if they were freed already
 					any_spouse = {
@@ -26,10 +29,11 @@ convert_family_to_faith_effect = {
 					}
 				}
 			}
-			add_character_flag = {
-				flag = abducted_non_believer
-				years = 10
-			}
+			set_local_variable = hp_eligible_for_abducted_flag
+		}
+		else_if = {
+			limit = { exists = local_var:hp_eligible_for_abducted_flag }
+			remove_local_variable = hp_eligible_for_abducted_flag
 		}
 		## Vanilla ##
 		# Make crypto-religionists of them, if applicable
@@ -87,6 +91,19 @@ convert_family_to_faith_effect = {
 				convert_to_rite_with_consequences_effect = { RITE = scope:puppet_or_actor.rite }
 			}
 		}
+		## Harem Politics effect ##
+		if = {
+			limit = {
+				exists = local_var:hp_eligible_for_abducted_flag
+				religion = religion:islam_religion
+			}
+			add_character_flag = {
+				flag = abducted_non_believer
+				years = 10
+			}
+			remove_local_variable = hp_eligible_for_abducted_flag
+		}
+		## Vanilla ##
 		if = {
 			limit = {
 				$FORCED$ = yes
