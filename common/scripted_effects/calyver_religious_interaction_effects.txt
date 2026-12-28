@@ -1,12 +1,21 @@
 ﻿# Switch a character to the specified faith and keep their old faith as a secret (or not)
 # Assumes that spouses and family to convert have already been grabbed
+# Checked til here. Continue below
 convert_family_to_faith_effect = {
+	if = {
+		limit = { NOT = { exists = scope:puppet_or_actor } }
+		scope:actor = { save_scope_as = puppet_or_actor }
+	}
+	if = {
+		limit = { NOT = { exists = scope:old_faith } }
+		scope:recipient.faith = { save_scope_as = old_faith }
+	}
 	every_in_list = {
 		list = spouses_and_family_to_convert
 		## Harem Politics effect ##
 		if = {
 			limit = {
-				scope:actor.religion = religion:islam_religion
+				scope:puppet_or_actor.religion = religion:islam_religion
 				religion != religion:islam_religion
 				NOT = { # Don't make them eligible to concubinage if they were freed already
 					any_spouse = {
@@ -29,15 +38,14 @@ convert_family_to_faith_effect = {
 				$FALSE_CONVERSION$ = yes
 				faith = scope:recipient.faith
 			}
-			scope:recipient.faith = { save_temporary_scope_as = old_faith }
 			if = {
 				limit = {
-					exists = scope:conversion_faith
+					exists = scope:conversion_rite
 				}
-				set_character_faith = scope:conversion_faith
+				convert_to_rite_with_consequences_effect = { RITE = scope:conversion_rite }
 			}
 			else = {
-				set_character_faith = scope:actor.faith
+				convert_to_rite_with_consequences_effect = { RITE = scope:puppet_or_actor.rite }
 			}
 			make_character_crypto_religionist_effect = { CRYPTO_RELIGION = scope:old_faith }
 			# Grab the character's recently added crypto secret
@@ -71,12 +79,12 @@ convert_family_to_faith_effect = {
 		else = {
 			if = {
 				limit = {
-					exists = scope:conversion_faith
+					exists = scope:conversion_rite
 				}
-				set_character_faith = scope:conversion_faith
+				convert_to_rite_with_consequences_effect = { RITE = scope:conversion_rite }
 			}
 			else = {
-				set_character_faith = scope:actor.faith
+				convert_to_rite_with_consequences_effect = { RITE = scope:puppet_or_actor.rite }
 			}
 		}
 		if = {
@@ -100,7 +108,7 @@ convert_family_to_faith_effect = {
 	if = {
 		limit = {
 			scope:recipient = { is_important_or_vip_struggle_character = yes }
-			scope:actor = {
+			scope:puppet_or_actor = {
 				any_character_struggle = {
 					involvement = involved
 					activate_struggle_catalyst_secondary_character_involvement_involved_trigger = {
@@ -110,7 +118,7 @@ convert_family_to_faith_effect = {
 				}
 			}
 		}
-		scope:actor = {
+		scope:puppet_or_actor = {
 			every_character_struggle = {
 				involvement = involved
 				limit = {
@@ -121,7 +129,7 @@ convert_family_to_faith_effect = {
 				}
 				activate_struggle_catalyst = {
 					catalyst = catalyst_demanding_important_conversion
-					character = scope:actor
+					character = scope:puppet_or_actor
 				}
 			}
 		}
