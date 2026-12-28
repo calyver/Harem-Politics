@@ -4903,6 +4903,7 @@ harem_events.1015 = {
 							scope:older_consort = {
 								any_relation = {
 									type = rival
+									this != scope:new_consort
 									is_valid_for_favor_system_trigger = { HAREM_LIEGE = root }
 								}
 							}
@@ -4911,6 +4912,7 @@ harem_events.1015 = {
 							random_relation = {
 								type = rival
 								limit = {
+									this != scope:new_consort
 									is_valid_for_favor_system_trigger = { HAREM_LIEGE = root }
 								}
 								save_scope_as = slander_target
@@ -5026,14 +5028,25 @@ harem_events.1015 = {
 					12 = { # 4) Chief eunuch / admin story topic
 						trigger = {
 							employs_court_position = chief_eunuch_court_position
+							any_court_position_holder = {
+								type = chief_eunuch_court_position
+								this != scope:new_consort
+								this != scope:older_consort
+							}
 						}
 						court_position:chief_eunuch_court_position = {
-							save_scope_as = eunuch
-							save_scope_as = lower_center_character
-						}
-						set_local_variable = {
-							name = chosen_topic
-							value = flag:gossiping_about_chief_eunuch
+							if = {
+								limit = {
+									this != scope:new_consort
+									this != scope:older_consort
+								}
+								save_scope_as = eunuch
+								save_scope_as = lower_center_character
+								set_local_variable = {
+									name = chosen_topic
+									value = flag:gossiping_about_chief_eunuch
+								}
+							}
 						}
 					}
 				
@@ -5042,10 +5055,11 @@ harem_events.1015 = {
 							any_courtier = {
 								this != scope:new_consort
 								this != scope:older_consort
+								save_temporary_scope_as = temporary_courtier
 								any_secret = {
 									NOT = { is_known_by = root }
 									is_blackmailable_secret_trigger = {
-										PARTICIPANT = prev
+										PARTICIPANT = scope:temporary_courtier
 										BLACKMAILER = root
 									}
 								}
@@ -5055,19 +5069,13 @@ harem_events.1015 = {
 							limit = {
 								this != scope:new_consort
 								this != scope:older_consort
+								save_temporary_scope_as = temporary_courtier
 								any_secret = {
 									NOT = { is_known_by = root }
 									is_blackmailable_secret_trigger = {
-										PARTICIPANT = prev
+										PARTICIPANT = scope:temporary_courtier
 										BLACKMAILER = root
 									}
-								}
-							}
-							weight = {
-								base = 10
-								modifier = {
-									this != scope:older_consort
-									add = 10
 								}
 							}
 							save_scope_as = secret_holder
@@ -5078,7 +5086,7 @@ harem_events.1015 = {
 								limit = {
 									NOT = { is_known_by = root }
 									is_blackmailable_secret_trigger = {
-										PARTICIPANT = prev
+										PARTICIPANT = scope:secret_holder
 										BLACKMAILER = root
 									}
 								}
