@@ -8342,3 +8342,115 @@ primary_spouse_score_value = {
 		}
 	}
 }
+
+## Rank difference ##
+# Returns the consort's relative rank tier (PS > HC > IC > SS > CC) under scope:hp_rank_liege
+# (falls back to scope:harem_liege or primary_partner if scope:hp_rank_liege is not set).
+consort_rank_value = {
+	value = 0
+	if = {
+		limit = { NOT = { exists = scope:hp_rank_liege } }
+		if = {
+			limit = { exists = scope:harem_liege }
+			scope:harem_liege = { save_temporary_scope_as = hp_rank_liege }
+		}
+		else_if = {
+			limit = { exists = primary_partner }
+			primary_partner = { save_temporary_scope_as = hp_rank_liege }
+		}
+	}
+	if = {
+		limit = { exists = scope:hp_rank_liege }
+		if = {
+			limit = {
+				scope:hp_rank_liege.primary_spouse ?= this
+			}
+			add = 1
+			if = {
+				limit = {
+					scope:hp_rank_liege = { hp_accepts_polygamy = yes }
+				}
+				add = 1
+			}
+			if = {
+				limit = {
+					scope:hp_rank_liege = { hp_accepts_concubinage = yes }
+				}
+				add = 1
+			}
+			if = {
+				limit = {
+					scope:hp_rank_liege = { can_employ_high_consorts_trigger = yes }
+				}
+				add = 1
+			}
+			if = {
+				limit = {
+					scope:hp_rank_liege = { can_employ_imperial_concubines_trigger = yes }
+				}
+				add = 1
+			}
+		}
+		else_if = {
+			limit = {
+				is_high_consort_trigger = { LIEGE = scope:hp_rank_liege }
+			}
+			add = 1
+			if = {
+				limit = {
+					scope:hp_rank_liege = { can_employ_imperial_concubines_trigger = yes }
+				}
+				add = 1
+			}
+			if = {
+				limit = {
+					scope:hp_rank_liege = { hp_accepts_polygamy = yes }
+				}
+				add = 1
+			}
+			if = {
+				limit = {
+					scope:hp_rank_liege = { hp_accepts_concubinage = yes }
+				}
+				add = 1
+			}
+		}
+		else_if = {
+			limit = {
+				is_imperial_concubine_trigger = { LIEGE = scope:hp_rank_liege }
+			}
+			add = 1
+			if = {
+				limit = {
+					scope:hp_rank_liege = { hp_accepts_polygamy = yes }
+				}
+				add = 1
+			}
+			if = {
+				limit = {
+					scope:hp_rank_liege = { hp_accepts_concubinage = yes }
+				}
+				add = 1
+			}
+		}
+		else_if = {
+			limit = {
+				is_spouse_of = scope:hp_rank_liege
+			}
+			add = 1
+			if = {
+				limit = {
+					scope:hp_rank_liege = { hp_accepts_concubinage = yes }
+				}
+				add = 1
+			}
+		}
+		else_if = {
+			limit = {
+				is_concubine_of = scope:hp_rank_liege
+			}
+			add = 1
+		}
+	}
+}
+# Checked til here. Continue below
