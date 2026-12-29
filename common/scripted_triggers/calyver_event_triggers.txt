@@ -214,7 +214,6 @@ harem_politics_bad_night_pregnant_consort_trigger = {
 		this = scope:recipient
 		has_any_bad_relationship_with_character_trigger = { CHARACTER = scope:actor }
 	}
-	# Checked til here. Continue below
 }
 
 #Favor system#
@@ -227,7 +226,6 @@ is_valid_for_favor_system_trigger = {
 		is_imprisoned = no
 	}
 }
-
 
 harem_politics_is_valid_authority_trigger = {
     # $AUTHORITY$ is the high-ranking character
@@ -244,7 +242,6 @@ harem_politics_is_valid_authority_trigger = {
 			LIEGE = $LIEGE$
 		}
 	}
-
     trigger_if = {
         # 1. If authority is a relative (not a consort), target must be a consort
 		# 2. If authority is primary spouse, target must be a consort
@@ -258,15 +255,10 @@ harem_politics_is_valid_authority_trigger = {
 		trigger_if = {
 			limit = {
 				$AUTHORITY$ = {
-					is_parent_of = $LIEGE$
-				}
-			}
-			always = yes
-		}
-		trigger_else_if = {
-			limit = {
-				$AUTHORITY$ = {
-					is_grandparent_of = $LIEGE$
+					OR = {
+						is_grandparent_of = $LIEGE$
+						is_parent_of = $LIEGE$
+					}
 				}
 			}
 			$TARGET$ = {
@@ -311,50 +303,17 @@ harem_politics_is_valid_authority_trigger = {
 			}
 		}
     }
-	trigger_else_if = {
-		limit = {
-			$LIEGE$.primary_spouse ?= $AUTHORITY$
-		}
-		$TARGET$ = {
-			is_consort_of = $LIEGE$
+	# Checked til here. Continue below
+	trigger_else = {
+		$AUTHORITY$ = { is_consort_of = $LIEGE$ }
+		$TARGET$ = { is_consort_of = $LIEGE$ }
+		hp_consort_rank_diff_trigger = {
+			LIEGE = $LIEGE$
+			AUTHORITY = $AUTHORITY$
+			SUBORDINATE = $TARGET$
+			MIN_DIFF = 1
 		}
 	}
-    trigger_else_if = {
-        # 3. If authority is Grand Consort, target must be a consort but not the PS
-        limit = {
-            $AUTHORITY$ = { 
-				is_high_consort_trigger = {
-					LIEGE = $LIEGE$
-				}
-			}
-        }
-		$TARGET$ = {
-			is_consort_of = $LIEGE$
-			trigger_if = {
-				limit = {
-					exists = $LIEGE$.primary_spouse
-				}
-				this != $LIEGE$.primary_spouse
-			}
-			NOT = { # The Four Consorts technically rank the same
-				is_high_consort_trigger = {
-					LIEGE = $LIEGE$
-				}
-			}
-		}
-    }
-    trigger_else_if = {
-        # 4. If authority is a spouse (not PS), target must be a concubine
-        limit = {
-            $AUTHORITY$ = {
-                is_spouse_of = $LIEGE$
-            }
-        }
-        $TARGET$ = { is_concubine_of = $LIEGE$ }
-    }
-    trigger_else = {
-        always = no
-    }
 }
 
 harem_politics_ranks_the_same_as_target_trigger = {
@@ -449,42 +408,10 @@ harem_politics_ranks_the_same_as_target_trigger = {
 		}
 	}
 	trigger_else = {
-		trigger_if = {
-			limit = {
-				$TARGET$ = {
-					is_high_consort_trigger = {
-						LIEGE = $LIEGE$
-					}
-				}
-			}
-			$CHARACTER$ = {
-				is_high_consort_trigger = {
-					LIEGE = $LIEGE$
-				}
-			}
-		}
-		trigger_else_if = {
-			limit = {
-				$TARGET$ = {
-					is_spouse_of = $LIEGE$
-				}
-			}
-			$CHARACTER$ = {
-				is_spouse_of = $LIEGE$
-			}
-		}
-		trigger_else_if = {
-			limit = {
-				$TARGET$ = {
-					is_concubine_of = $LIEGE$
-				}
-			}
-			$CHARACTER$ = {
-				is_concubine_of = $LIEGE$
-			}
-		}
-		trigger_else = {
-			always = no
+		$TARGET$ = { is_consort_of = $LIEGE$ }
+		$LIEGE$ = { save_temporary_scope_as = hp_rank_liege }
+		$CHARACTER$ = {
+			consort_rank_value = $TARGET$.consort_rank_value
 		}
 	}
 }
