@@ -484,10 +484,7 @@ can_have_four_candidates_trigger = {
 bride_show_beauty_important_parameters_trigger = {
 	NOR = {
 		has_character_modifier = malnourished_modifier
-		current_weight < -50
 		has_character_modifier = obese_modifier
-		current_weight > 50
-		has_trait = beauty_bad
 	}
 }
 
@@ -533,8 +530,8 @@ bride_show_viable_consort_trigger = {
 		#If you betrothed them already, why should they participate?
 		betrothed ?= {
 			OR = {
-				is_close_family_of = $OVERLORD$
 				this = $OVERLORD$
+				is_close_family_of = $OVERLORD$
 			}
 		}
 		any_heir_title = {
@@ -552,6 +549,12 @@ bride_show_viable_consort_trigger = {
 			CHARACTER = scope:hp_candidate_court_owner
 			RECEIVER = $OVERLORD$
 		}
+		trigger_if = { # Traditional Muslim court owners never send relatives
+			limit = {
+				scope:hp_candidate_court_owner = { hp_uses_islamic_harem_trigger = yes }
+			}
+			NOT = { is_close_or_extended_family_of = scope:hp_candidate_court_owner }
+		}
 	}
 	trigger_else = {
 		can_be_taken_as_muslim_concubine_trigger = {
@@ -560,62 +563,34 @@ bride_show_viable_consort_trigger = {
 		}
 	}
 }
-# Checked til here. Continue below
+
 ## Trigger for the bride show ##
 bride_show_viable_candidate_trigger = {
 	bride_show_viable_consort_trigger = {
 		OVERLORD = $OVERLORD$
 	}
-	trigger_if = { #If they aren't betrothed, you can arrange a marriage with them
-		limit = {
-			is_adult = no
-		}
-		betrothed ?= {
-			NOT = {
-				is_close_family_of = $OVERLORD$
-			}
-		}
-		$OVERLORD$ = {
-			is_ai = no
-		}
+	trigger_if = { # Minors only attend for players when already betrothed (to break betrothals)
+		limit = { is_adult = no }
+		is_betrothed = yes
+		$OVERLORD$ = { is_ai = no }
+	}
+	trigger_if = { # Tributaries never send unattractive or dim candidates
+		limit = { court_owner ?= { is_tributary_of = $OVERLORD$ } }
+		bride_show_beauty_important_parameters_trigger = yes
+		NOT = { has_trait = intellect_bad }
 	}
 	trigger_else = {
-		is_adult = yes
-	}
-	trigger_if = { #Beauty parameters
-		limit = {
-			OR = { #Tributaries would never send ugly candidates
-				$OVERLORD$ = { has_variable = beauty_important }
-				court_owner ?= {
-					is_tributary_of = $OVERLORD$
-				}
-			}
+		trigger_if = {
+			limit = { $OVERLORD$ = { has_variable = beauty_important } }
+			bride_show_beauty_important_parameters_trigger = yes
 		}
-		bride_show_beauty_important_parameters_trigger = yes
-	}
-	trigger_if = { #Intellectual parameters
-		limit = {
-			OR = { #Tributaries would never send stupid candidates
-				$OVERLORD$ = { has_variable = personality_skills_important }
-				court_owner ?= {
-					is_tributary_of = $OVERLORD$
-				}
-			}
+		trigger_if = {
+			limit = { $OVERLORD$ = { has_variable = personality_skills_important } }
+			NOT = { has_trait = intellect_bad }
 		}
-		NOT = {
-			has_trait = intellect_bad
-		}
-	}
-	trigger_if = { # Muslim subjects without Cosmic Order only send non-relatives
-		limit = {
-			court_owner ?= {
-				hp_uses_islamic_harem_trigger = yes
-			}
-		}
-		NOT = { is_close_or_extended_family_of = court_owner }
 	}
 }
-
+# Checked til here. Continue below
 ###########################
 ## For Muslim concubines ##
 ###########################
