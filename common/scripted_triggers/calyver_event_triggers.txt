@@ -737,7 +737,7 @@ harem_politics_valid_bride_show_subject_trigger = {
 		}
 	}
 }
-# Checked til here. Continue below
+
 harem_politics_valid_tributary_requirements_trigger = {
 	trigger_if = {
 		limit = {
@@ -750,24 +750,9 @@ harem_politics_valid_tributary_requirements_trigger = {
 		}
 		NOT = { var:tribute_mission_grace ?= $OVERLORD$ }
 	}
-	trigger_if = { #Else, if they rank the same as their suzerain, they need to dread them
+	trigger_if = { # Same tier as suzerain
 		limit = {
 			highest_held_title_tier = $OVERLORD$.highest_held_title_tier
-		}
-		OR = {
-			has_dread_level_towards = {
-				target = $OVERLORD$
-				level >= 1
-			}
-			opinion = {
-				target = $OVERLORD$
-				value >= 15
-			}
-		}
-	}
-	trigger_else_if = { #Else, they need to dread them more
-		limit = {
-			highest_held_title_tier > $OVERLORD$.highest_held_title_tier
 		}
 		OR = {
 			has_dread_level_towards = {
@@ -776,18 +761,48 @@ harem_politics_valid_tributary_requirements_trigger = {
 			}
 			opinion = {
 				target = $OVERLORD$
-				value >= 30
+				value >= 20
 			}
+			$OVERLORD$ = { has_strong_hook = prev }
 		}
 	}
-	trigger_else = { #Or lower tier than their suzerain
-		highest_held_title_tier < $OVERLORD$.highest_held_title_tier
-		opinion = {
-			target = $OVERLORD$
-			value >= -10
+	trigger_else_if = { # Higher tier than suzerain
+		limit = {
+			highest_held_title_tier > $OVERLORD$.highest_held_title_tier
+		}
+		OR = {
+			AND = {
+				has_dread_level_towards = {
+					target = $OVERLORD$
+					level >= 2
+				}
+				opinion = {
+					target = $OVERLORD$
+					value >= 0
+				}
+			}
+			opinion = {
+				target = $OVERLORD$
+				value >= 40
+			}
+			$OVERLORD$ = { has_strong_hook = prev }
+		}
+	}
+	trigger_else = { # Lower tier than suzerain
+		OR = {
+			has_dread_level_towards = {
+				target = $OVERLORD$
+				level >= 1
+			}
+			opinion = {
+				target = $OVERLORD$
+				value >= 0
+			}
+			$OVERLORD$ = { has_hook = prev }
 		}
 	}
 }
+# Checked til here. Continue below
 harem_politics_is_valid_bride_show_subject_trigger = {
 	harem_politics_valid_bride_show_subject_trigger = { OVERLORD = $OVERLORD$ }
 	# Nomadic rulers
