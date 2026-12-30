@@ -942,6 +942,9 @@ harem_politics_grand_consort_task_valid_vassal_trigger = {
 }
 
 harem_politics_grand_consort_task_valid_tributary_trigger = {
+	harem_politics_grand_consort_task_valid_basic_ruler_trigger = {
+		OVERLORD = $OVERLORD$
+	}
 	trigger_if = {
 		limit = {
 			$OVERLORD$ = {
@@ -951,33 +954,51 @@ harem_politics_grand_consort_task_valid_tributary_trigger = {
 		NOT = { is_obedient_to = $OVERLORD$ }
 	}
 	trigger_else = {
-		trigger_if = { # Same rank tributary needs dread level 1
+		trigger_if = { # Same tier tributary
 			limit = {
 				highest_held_title_tier = $OVERLORD$.highest_held_title_tier
 			}
 			has_dread_level_towards = {
 				target = $OVERLORD$
-				level < 1
+				level < 2
 			}
+			opinion = {
+				target = $OVERLORD$
+				value < 20
+			}
+			NOT = { $OVERLORD$ = { has_strong_hook = prev } }
 		}
-		trigger_else_if = { # Higher rank tributary needs dread level 2
+		trigger_else_if = { # Higher tier tributary
 			limit = {
 				highest_held_title_tier > $OVERLORD$.highest_held_title_tier
 			}
+			opinion = {
+				target = $OVERLORD$
+				value < 40
+			}
+			OR = {
+				has_dread_level_towards = {
+					target = $OVERLORD$
+					level < 2
+				}
+				opinion = {
+					target = $OVERLORD$
+					value < 0
+				}
+			}
+			NOT = { $OVERLORD$ = { has_strong_hook = prev } }
+		}
+		trigger_else = { # Lower tier tributary
 			has_dread_level_towards = {
 				target = $OVERLORD$
-				level < 2
+				level < 1
 			}
-		}
-		trigger_else = { # Low opinion check
 			opinion = {
 				target = $OVERLORD$
 				value < 0
 			}
+			NOT = { $OVERLORD$ = { has_hook = prev } }
 		}
-	}
-	harem_politics_grand_consort_task_valid_basic_ruler_trigger = {
-		OVERLORD = $OVERLORD$
 	}
 }
 # Checked til here. Continue below
