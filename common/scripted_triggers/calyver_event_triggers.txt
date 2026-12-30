@@ -1512,6 +1512,7 @@ harem_politics_0011_trigger = {
 harem_politics_rong_fei_trigger = {
 	is_physically_able_ai_adult = yes
 	is_courtier_of = scope:puppet_or_actor
+	hp_consort_is_physically_well_trigger = yes
 
 	harem_politics_unfavored_consort_trigger = no
 	harem_politics_punished_consort_trigger = no
@@ -1535,43 +1536,20 @@ harem_politics_rong_fei_trigger = {
 	NOR = {
 		exists = scope:is_being_divorced
 		exists = scope:is_being_set_aside
+		scope:puppet_or_actor.primary_spouse ?= this
 	}
 
-	trigger_if = {
-		limit = {
-			exists = scope:puppet_or_actor.primary_spouse
-		}
-		this = scope:puppet_or_actor.primary_spouse
-	}
-
-	OR = {
-		AND = {
-			is_travelling = yes
-			current_travel_plan = {
-				travel_plan_owner = scope:puppet_or_actor
-			}
-		}
-		AND = {
-			is_travelling = no
-			scope:puppet_or_actor = {
-				is_travelling = no
-			}
-		}
-	}
+	hp_is_with_harem_liege_trigger = { LIEGE = scope:puppet_or_actor }
 }
 harem_politics_ying_fei_trigger = {
-	is_physically_able_adult = yes
-	is_healthy = yes
+	is_physically_able_ai_adult = yes
+	hp_consort_is_physically_well_trigger = yes
 	is_courtier_of = scope:puppet_or_actor
-	is_imprisoned = no
 	hp_accepts_harems = yes
 	harem_politics_punished_consort_trigger = no
 	NOR = {
 		this = $RONG$
-		AND = {
-			exists = scope:puppet_or_actor.primary_spouse
-			this = scope:puppet_or_actor.primary_spouse
-		}
+		scope:puppet_or_actor.primary_spouse ?= this
 		has_trait = forgiving
 		has_trait = compassionate
 		has_trait = content
@@ -1585,33 +1563,17 @@ harem_politics_ying_fei_trigger = {
 			target = scope:puppet_or_actor
 		}
 
-		has_relation_potential_friend = $RONG$
-		has_relation_friend = $RONG$
-		has_relation_best_friend = $RONG$
-
-		has_relation_potential_lover = $RONG$
-		has_relation_lover = $RONG$
-		has_relation_soulmate = $RONG$
+		has_any_good_relationship_with_character_trigger = { CHARACTER = $RONG$ }
 	}
-	OR = {
-		AND = {
-			is_travelling = yes
-			current_travel_plan = {
-				travel_plan_owner = scope:puppet_or_actor
-			}
-		}
-		AND = {
-			is_travelling = no
-			scope:puppet_or_actor = {
-				is_travelling = no
-			}
-		}
-	}
+	hp_is_with_harem_liege_trigger = { LIEGE = scope:puppet_or_actor }
 }
 harem_politics_harem_politics_0027_trigger = {
 	is_physically_able_adult = yes
 	is_at_war = no
-	is_landed_or_landless_administrative = yes
+	is_landed_or_landless_administrative_or_theocratic = yes
+	NOT = {
+		has_character_flag = had_ying_and_rong_event_flag
+	}
 	any_consort = {
 		harem_politics_rong_fei_trigger = yes
 		save_temporary_scope_as = rong_check
@@ -1619,9 +1581,6 @@ harem_politics_harem_politics_0027_trigger = {
 	any_consort = {
 		harem_politics_ying_fei_trigger = { RONG = scope:rong_check }
 		count >= 2
-	}
-	NOT = {
-		has_character_flag = had_ying_and_rong_event_flag
 	}
 }
 ## You find Imperial Concubine Ying playing in the garden ##
