@@ -533,66 +533,26 @@ calyver_rank_is_superior_trigger = {
 	# $AUTHORITY$ = is the authority character
 	# $TARGET_CONSORT$ = is the target consort
 	# $HAREM_LIEGE$ = is the harem liege
-	$AUTHORITY$ = {
-		this != $TARGET_CONSORT$
-		OR = {
-			#Liege's parent
-			is_grandparent_of = $HAREM_LIEGE$
-			is_parent_of = $HAREM_LIEGE$
-			#The PS
-			$HAREM_LIEGE$.primary_spouse ?= this
-			#The Four Consorts
-			AND = {
-				is_high_consort_trigger = {
-					LIEGE = $HAREM_LIEGE$
-				}
-				$TARGET_CONSORT$ = {
-					trigger_if = {
-						limit = {
-							exists = $HAREM_LIEGE$.primary_spouse
-						}
-						this != $HAREM_LIEGE$.primary_spouse
-					}
-					NOT = {
-						is_high_consort_trigger = {
-							LIEGE = $HAREM_LIEGE$
-						}
-					}
-				}
-			}
-			# The Nine Concubines
-			AND = {
-				is_imperial_concubine_trigger = {
-					LIEGE = $HAREM_LIEGE$
-				}
-				$TARGET_CONSORT$ = {
-					trigger_if = {
-						limit = {
-							exists = $HAREM_LIEGE$.primary_spouse
-						}
-						this != $HAREM_LIEGE$.primary_spouse
-					}
-					NOT = {
-						is_ranked_consort_trigger = {
-							LIEGE = $HAREM_LIEGE$
-						}
-					}
-				}
-			}
-			#Spouses
-			AND = {
-				is_spouse_of = $HAREM_LIEGE$
-				$TARGET_CONSORT$ = {
-					is_concubine_of = $HAREM_LIEGE$
-				}
-			}
-		}
-	}
 	$TARGET_CONSORT$ = {
+		this != $AUTHORITY$
 		is_consort_of = $HAREM_LIEGE$
 		NOR = {
 			is_parent_of = $HAREM_LIEGE$
 			is_grandparent_of = $HAREM_LIEGE$
+		}
+	}
+	OR = {
+		$AUTHORITY$ = {
+			OR = {
+				is_grandparent_of = $HAREM_LIEGE$
+				is_parent_of = $HAREM_LIEGE$
+			}
+		}
+		hp_consort_rank_diff_trigger = {
+			LIEGE = $HAREM_LIEGE$
+			AUTHORITY = $AUTHORITY$
+			SUBORDINATE = $TARGET_CONSORT$
+			MIN_DIFF = 1
 		}
 	}
 }
